@@ -20,8 +20,12 @@ const found = posts.filter(p =>
   page = Math.min(page, total);
 
   $('#list').replaceChildren();
-  found.slice((page - 1) * PER_PAGE, page * PER_PAGE)
-  .forEach(showPost);
+found.slice((page - 1) * PER_PAGE, page * PER_PAGE)
+  .forEach((post, index) => {
+    const displayNumber = found.length - ((page - 1) * PER_PAGE + index);
+    showPost(post, displayNumber);
+  }); 
+  
   $('#pages').replaceChildren();
   for (let i = 1; i <= total; i++) {
     const button = document.createElement('button');
@@ -40,7 +44,7 @@ function showPost(post) {
 
   const number = document.createElement('span');
   number.className = 'post-number';
-  number.textContent = post.id;
+  number.textContent = displayNumber;
 
   const title = document.createElement('button');
   title.className = 'post-title';
@@ -96,7 +100,7 @@ tags.className = 'post-tags';
   $('#list').append(item);
 }
 
-function showDetail(post) {
+function showPost(post, displayNumber) {
   $('#list').hidden = true;
   $('#pages').hidden = true;
   $('#detail').hidden = false;
