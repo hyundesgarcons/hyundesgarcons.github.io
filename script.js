@@ -6,6 +6,7 @@ const $ = (s) => document.querySelector(s);
 const PER_PAGE = 10;
 let isAdmin = false, posts = [], category = '', page = 1;
 let editingPostId = null;
+let currentPostId = null;
 let selectedTag = '';
 
 function render() {
@@ -99,6 +100,8 @@ function showDetail(post) {
   $('#list').hidden = true;
   $('#pages').hidden = true;
   $('#detail').hidden = false;
+  currentPostId = post.id;
+  
 
   $('#detail-category').textContent = post.category;
   $('#detail-title').textContent = post.title;
@@ -107,6 +110,7 @@ function showDetail(post) {
   $('#detail-tags').textContent =
     (post.tags || []).map(tag => '#' + tag).join(' ');
   $('#detail-content').textContent = post.content;
+  loadComments(post.id);
 
   // 관리자에게만 EDIT 버튼 표시
   $('#edit-post').hidden = !isAdmin;
@@ -129,6 +133,91 @@ function showDetail(post) {
     $('#draft-status').textContent = '게시글 수정 중';
   };
 }
+
+async function loadComments(postId) {
+  const { data, error } = await db
+    .from('comments')
+    .select('id, nickname, content, created_at')
+    .eq('post_id', postId)
+    .eq('is_secret', false)
+    .order('created_at', { ascending: true });
+
+  if (error) {
+    console.error('댓글 불러오기 실패:', error.message);
+    return;
+  }
+
+  const list = $('#comment-list');
+  list.replaceChildren();
+
+  $('#comment-count').textContent = `COMMENT (${data.length})`;
+
+  data.forEach(comment => {
+    const item = document.createElement('div');
+    item.className = 'comment-item';
+
+    const header = document.createElement('div');
+    header.className = 'comment-header';
+
+    const nickname = document.createElement('span');
+    nickname.className = 'comment-nickname';
+    nickname.textContent = comment.nickname;
+
+    const date = document.createElement('span');
+    date.className = 'comment-date';
+    date.textContent = new Date(comment.created_at)
+      .toLocaleDateString('ko-KR');
+
+    const content = document.createElement('p');
+    content.className = 'comment-text';
+    content.textContent = comment.content;
+
+    header.append(nickname, date);
+    item.append(header, content);
+    list.append(item);
+  });
+}
+
+$('#comment-form').onsubmit = async (event) => {
+  event.preventDefault();
+
+  const nickname = $('#comment-nickname').value.trim();
+  const content = $('#comment-content').value.trim();
+
+  if (!nickname || !content) {
+    return alert('닉네임과 댓글 내용을 입력해 줘!');
+  }
+
+  if (content.length > 1000 || nickname.length > 30) {
+    return alert('입력 가능한 글자 수를 확인해 줘!');
+  }
+
+  // 현재 열려 있는 게시글 ID 확인
+  const postId = currentPostId;
+
+  if (!postId) {
+    return alert('게시글을 다시 열어 줘!');
+  }
+
+  const { error } = await db
+    .from('comments')
+    .insert({
+      post_id: postId,
+      nickname: nickname,
+      content: content,
+      is_secret: false
+    });
+
+  if (error) {
+    return alert('댓글 등록 실패: ' + error.message);
+  }
+
+  $('#comment-content').value = '';
+  $('#comment-secret').checked = false;
+
+  alert('댓글 고마워요!');
+  loadComments(postId);
+};
 
 
 async function loadPosts() {

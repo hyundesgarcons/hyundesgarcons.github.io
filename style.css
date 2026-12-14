@@ -225,3 +225,94 @@ footer { text-align: right; padding: 20px; color: #777; font-size: 12px; }
 .write-actions button:hover {
   color: #000;
 }
+
+/* COMMENTS */
+#comments {
+  max-width: 620px;
+  margin: 70px auto 50px;
+  padding-top: 30px;
+  border-top: 1px solid #eee;
+}
+
+#comment-count {
+  margin: 0 0 30px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 1px;
+}
+
+.comment-item {
+  padding: 18px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.comment-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.comment-nickname {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.comment-date {
+  color: #aaa;
+  font-size: 11px;
+}
+
+.comment-text {
+  font-size: 13px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#comment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 35px;
+}
+
+#comment-form input[type="text"],
+#comment-form textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #eee;
+  border-radius: 7px;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+#comment-form textarea {
+  min-height: 110px;
+  resize: vertical;
+  line-height: 1.7;
+}
+
+#comment-form label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #888;
+  font-size: 12px;
+}
+
+#comment-form button[type="submit"] {
+  align-self: flex-end;
+  font-size: 12px;
+  color: #777;
+}
+
+#comment-form button[type="submit"]:hover {
+  color: #000;
+}
+
+.secret-label {
+  margin-right: 5px;
+  color: #999;
+  font-size: 11px;
+}

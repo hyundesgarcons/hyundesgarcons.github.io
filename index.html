@@ -79,7 +79,39 @@
 
 <button id="edit-post" hidden>EDIT</button>
 
-<div id="detail-content"></div>  </article>
+<div id="detail-content"></div> 
+
+<section id="comments">
+  <h3 id="comment-count">COMMENT (0)</h3>
+
+  <div id="comment-list"></div>
+
+  <form id="comment-form">
+    <input
+      id="comment-nickname"
+      type="text"
+      placeholder="nickname"
+      maxlength="30"
+      required
+    >
+
+    <textarea
+      id="comment-content"
+      placeholder="댓글을 입력해 주세요."
+      maxlength="1000"
+      required
+    ></textarea>
+
+    <label>
+      <input id="comment-secret" type="checkbox">
+      비밀 댓글
+    </label>
+
+    <button type="submit">SUBMIT</button>
+  </form>
+</section>
+
+</article>
 </section>
 
 <div id="pages"></div>
