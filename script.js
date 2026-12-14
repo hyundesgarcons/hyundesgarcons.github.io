@@ -135,49 +135,71 @@ function showDetail(post) {
 }
 
 async function loadComments(postId) {
-  const { data: publicComments, error } = await db
-    .from('comments')
-    .select('id, nickname, content, created_at')
-    .eq('post_id', postId)
-    .eq('is_secret', false)
-    .order('created_at', { ascending: true });
+  let data = [];
 
-  if (error) {
-    console.error('댓글 불러오기 실패:', error.message);
-    return;
-  }
+  if (isAdmin) {
+    // 관리자는 공개 댓글과 비밀 댓글 모두 조회
+    const { data: allComments, error } = await db
+      .from('comments')
+      .select('id, nickname, content, created_at, is_secret')
+      .eq('post_id', postId)
+      .order('created_at', { ascending: true });
 
-  // 같은 브라우저에 저장된 내 비밀 댓글 토큰 불러오기
-  const key = `hyundesgarcons_secret_comments_${postId}`;
-  const savedTokens = JSON.parse(localStorage.getItem(key) || '[]');
-
-  let mySecretComments = [];
-
-  for (const saved of savedTokens) {
-    const { data: secretData, error: secretError } = await db.rpc(
-      'get_my_secret_comments',
-      {
-        p_post_id: postId,
-        p_token: saved.token
-      }
-    );
-
-    if (secretError) {
-      console.error('비밀 댓글 불러오기 실패:', secretError.message);
-      continue;
+    if (error) {
+      console.error('댓글 불러오기 실패:', error.message);
+      return;
     }
 
-    mySecretComments.push(
-  ...secretData.map(comment => ({
-    ...comment,
-    is_secret: true
-  }))
-);
+    data = allComments;
+
+  } else {
+    // 일반 방문자는 공개 댓글만 조회
+    const { data: publicComments, error } = await db
+      .from('comments')
+      .select('id, nickname, content, created_at')
+      .eq('post_id', postId)
+      .eq('is_secret', false)
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      console.error('댓글 불러오기 실패:', error.message);
+      return;
+    }
+
+    // 같은 브라우저에 저장된 내 비밀 댓글 토큰 불러오기
+    const key = `hyundesgarcons_secret_comments_${postId}`;
+    const savedTokens = JSON.parse(localStorage.getItem(key) || '[]');
+
+    let mySecretComments = [];
+
+    for (const saved of savedTokens) {
+      const { data: secretData, error: secretError } = await db.rpc(
+        'get_my_secret_comments',
+        {
+          p_post_id: postId,
+          p_token: saved.token
+        }
+      );
+
+      if (secretError) {
+        console.error('비밀 댓글 불러오기 실패:', secretError.message);
+        continue;
+      }
+
+      mySecretComments.push(
+        ...secretData.map(comment => ({
+          ...comment,
+          is_secret: true
+        }))
+      );
+    }
+
+    // 공개 댓글과 내 비밀 댓글 합치기
+    data = [...publicComments, ...mySecretComments]
+      .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
   }
 
-  // 공개 댓글과 내 비밀 댓글 합치기
-  const data = [...publicComments, ...mySecretComments]
-    .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  // 댓글 화면 출력
   const list = $('#comment-list');
   list.replaceChildren();
 
@@ -196,7 +218,7 @@ async function loadComments(postId) {
     nickname.textContent = comment.is_secret
       ? `🔒 ${comment.nickname} (비밀 댓글)`
       : comment.nickname;
-      
+
     const date = document.createElement('span');
     date.className = 'comment-date';
     date.textContent = new Date(comment.created_at)
