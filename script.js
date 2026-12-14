@@ -165,6 +165,8 @@ $('#open-write').onclick = () => {
   $('#list').hidden = true;
   $('#pages').hidden = true;
   $('#detail').hidden = true;
+  $('#find').hidden = true;
+  $('#tabs').hidden = true;
   $('#write').hidden = false;
 };
 
@@ -172,4 +174,6 @@ $('#back-write').onclick = () => {
   $('#write').hidden = true;
   $('#list').hidden = false;
   $('#pages').hidden = false;
+  $('#find').hidden = false;
+  $('#tabs').hidden = false;
 };
