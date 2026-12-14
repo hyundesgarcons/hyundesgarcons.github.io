@@ -143,20 +143,27 @@ $('#login-form').onsubmit = async (event) => {
   event.target.reset();
 };
 
+
 $('#post-form').onsubmit = async (event) => {
   event.preventDefault();
-const tags = $('#tags').value
-  .split(',')
-  .map(tag => tag.trim())
-  .filter(tag => tag.length > 0);
-const { error } = await db.from('posts').insert({
-  category: $('#category').value,
-  title: $('#title').value,
-  content: $('#content').value,
-  tags: tags
-});
 
-  if (error) return alert('게시 실패: ' + error.message);
+  const tags = $('#tags').value
+    .split(',')
+    .map(tag => tag.trim())
+    .filter(tag => tag.length > 0);
+
+  const { error } = await db.from('posts').insert({
+    category: $('#category').value,
+    title: $('#title').value,
+    content: $('#content').value,
+    tags: tags
+  });
+
+  if (error) {
+    return alert('게시 실패: ' + error.message);
+  }
+
+  alert('게시글이 등록됐어!');
   event.target.reset();
   loadPosts();
 };
