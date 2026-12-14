@@ -114,7 +114,7 @@ footer { text-align: right; padding: 20px; color: #777; font-size: 12px; }
 
 #detail-title {
   margin: 15px 0;
-  font-size: 22px;
+  font-size: 15px;
   font-weight: 500;
   letter-spacing: -1px;
 }
@@ -137,7 +137,7 @@ footer { text-align: right; padding: 20px; color: #777; font-size: 12px; }
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   line-height: 2;
-  font-size: 12px;
+  font-size: 10px;
 }
 
 /* 글쓰기 페이지 */
@@ -148,7 +148,7 @@ footer { text-align: right; padding: 20px; color: #777; font-size: 12px; }
 
 #write h2 {
   margin: 0 0 35px;
-  font-size: 22px;
+  font-size: 15px;
   font-weight: 500;
   letter-spacing: -1px;
 }
@@ -259,17 +259,17 @@ footer { text-align: right; padding: 20px; color: #777; font-size: 12px; }
 }
 
 .comment-nickname {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
 }
 
 .comment-date {
   color: #aaa;
-  font-size: 11px;
+  font-size: 9px;
 }
 
 .comment-text {
-  font-size: 13px;
+  font-size: 10px;
   line-height: 1.8;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
