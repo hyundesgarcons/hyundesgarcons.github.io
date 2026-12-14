@@ -124,9 +124,9 @@ $('#show-login').onclick = () => { $('#login').hidden = !$('#login').hidden; };
 $('#logout').onclick = () => db.auth.signOut();
 
 db.auth.onAuthStateChange((event, session) => {
-  isAdmin = session?.user?.id === 209d34cb-cfe8-467b-9576-98ca98c19e88;
-
-  $('#write').hidden = true;
+  isAdmin = session?.user?.id ===
+  '209d34cb-cfe8-467b-9576-98ca98c19e88';
+   $('#write').hidden = true;
   $('#login').hidden = true;
   $('#show-login').hidden = isAdmin;
   $('#open-write').hidden = !isAdmin;
@@ -134,6 +134,7 @@ db.auth.onAuthStateChange((event, session) => {
 
   setTimeout(loadPosts, 0);
 });
+
 $('#login-form').onsubmit = async (event) => {
   event.preventDefault();
   const { error } = await db.auth.signInWithPassword({
@@ -157,6 +158,7 @@ $('#back-list').onclick = () => {
   $('#list').hidden = false;
   $('#pages').hidden = false;
 };
+
 $('#open-write').onclick = () => {
   if (!isAdmin) return;
 
