@@ -134,14 +134,6 @@ db.auth.onAuthStateChange((event, session) => {
 
   setTimeout(loadPosts, 0);
 });
-  isAdmin = session?.user?.id ===
-  '209d34cb-cfe8-467b-9576-98ca98c19e88';
-  $('#write').hidden = !isAdmin;
-  $('#login').hidden = true;
-  $('#show-login').hidden = isAdmin;
-  setTimeout(loadPosts, 0);
-});
-
 $('#login-form').onsubmit = async (event) => {
   event.preventDefault();
   const { error } = await db.auth.signInWithPassword({
