@@ -1,0 +1,43 @@
+body {
+  max-width: 700px;
+  margin: 0 auto;          /* 가운데 정렬 */
+  padding: 0 20px;
+  background: #ffffff;
+  color: #222222;
+  font-family: "Pretendard", "Malgun Gothic", sans-serif;
+  line-height: 1.0;
+}
+
+header {
+  padding: 40px 0 20px;
+  border-bottom: 1px solid #eeeeee;
+}
+
+nav a {
+  margin-right: 16px;
+  color: #666666;
+  text-decoration: none;   /* 밑줄 없애기 */
+}
+
+nav a:hover {
+  color: #000000;          /* 마우스를 올리면 진하게 */
+}
+
+section {
+  padding: 40px 0;
+  border-bottom: 1px solid #eeeeee;
+}
+
+footer {
+  padding: 20px 0;
+  color: #999999;
+  font-size: 14px;
+}
+form select, form input, form textarea, form button {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 10px;
+  padding: 10px;
+  font: inherit;
+}

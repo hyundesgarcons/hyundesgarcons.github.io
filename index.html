@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>hyundesgarcons</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>hyundesgarcons</h1>
+    <nav>
+      <a href="#text">text</a>
+      <a href="#edit">edit</a>
+      <a href="#etc">etc</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="write" hidden>
+      <h2>post</h2>
+      <form id="post-form">
+        <select id="category">
+          <option value="text">text</option>
+          <option value="edit">edit</option>
+          <option value="etc">etc</option>
+        </select>
+        <input id="title" placeholder="title" required>
+        <textarea id="content" rows="6" placeholder="content" required></textarea>
+        <button type="submit">submit</button>
+      </form>
+      <button id="logout">logout</button>
+    </section>
+
+    <section id="text"><h2>text</h2></section>
+    <section id="edit"><h2>edit</h2></section>
+    <section id="etc"><h2>etc</h2></section>
+
+    <section id="login">
+      <h2>login</h2>
+      <form id="login-form">
+        <input id="email" type="email" placeholder="email" required>
+        <input id="password" type="password" placeholder="password" required>
+        <button type="submit">login</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p>©hyundesgarcons</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js"></script>
+</body>
+</html>
