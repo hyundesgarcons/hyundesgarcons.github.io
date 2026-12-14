@@ -16,12 +16,12 @@ body {
 }
 
 header { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px; }
-h1 { margin: 0; font-size: 24px; letter-spacing: -1px; }
+h1 { margin: 0; font-size: 20px; letter-spacing: -1px; }
 h1 a { color: inherit; text-decoration: none; }
 button { border: 0; background: none; cursor: pointer; font: inherit; color: #555; }
 
 .top-nav { margin-left: auto; text-align: right; }
-#show-login { padding: 0; margin-bottom: 16px; font-size: 13px; color: #777; }
+#show-login { padding: 0; margin-bottom: 16px; font-size: 11px; color: #777; }
 #tabs { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 24px; }
 #tabs button { padding: 0 0 2px; font-size: 11px; text-transform: uppercase;
   border-bottom: 2px solid transparent; }
@@ -40,7 +40,7 @@ summary { display: flex; justify-content: space-between; gap: 20px;
   padding: 26px 0; cursor: pointer; list-style: none; font-size: 14px; }
 summary::-webkit-details-marker { display: none; }
 summary small { color: #777; font-size: 12px; white-space: nowrap; }
-details p { white-space: pre-wrap; line-height: 1.8; font-size: 14px; }
+details p { white-space: pre-wrap; line-height: 1.8; font-size: 10px; }
 #pages { text-align: right; margin-top: 40px; }
 #pages button.on { font-weight: bold; color: #000; }
 footer { text-align: right; padding: 20px; color: #777; font-size: 12px; }
@@ -135,7 +135,7 @@ footer { text-align: right; padding: 20px; color: #777; font-size: 12px; }
 
 #detail-author {
   margin: 50px 0 30px;
-  font-size: 13px;
+  font-size: 9px;
 }
 
 #detail-content {
@@ -247,7 +247,7 @@ footer { text-align: right; padding: 20px; color: #777; font-size: 12px; }
 
 #comment-count {
   margin: 0 0 30px;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 1px;
 }
@@ -294,7 +294,7 @@ footer { text-align: right; padding: 20px; color: #777; font-size: 12px; }
   padding: 13px;
   border: 1px solid #eee;
   border-radius: 7px;
-  font-size: 13px;
+  font-size: 10px;
   box-sizing: border-box;
 }
 
@@ -309,12 +309,12 @@ footer { text-align: right; padding: 20px; color: #777; font-size: 12px; }
   align-items: center;
   gap: 7px;
   color: #888;
-  font-size: 12px;
+  font-size: 11px;
 }
 
 #comment-form button[type="submit"] {
   align-self: flex-end;
-  font-size: 12px;
+  font-size: 9px;
   color: #777;
 }
 
@@ -325,5 +325,5 @@ footer { text-align: right; padding: 20px; color: #777; font-size: 12px; }
 .secret-label {
   margin-right: 5px;
   color: #999;
-  font-size: 11px;
+  font-size: 9px;
 }
