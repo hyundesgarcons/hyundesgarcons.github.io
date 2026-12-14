@@ -40,3 +40,20 @@ footer { text-align: right; padding: 20px; color: #777; font-size: 12px; }
 @media (max-width: 640px) {
   .card { margin: 12px; padding: 28px 24px; }
 }
+header { flex-wrap: wrap; gap: 20px; }
+.top-nav { margin-left: auto; text-align: right; }
+#show-login { padding: 0; margin-bottom: 16px; font-size: 13px; color: #777; }
+#tabs { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 24px; }
+#tabs button {
+  padding: 0 0 2px;
+  font-size: 15px;
+  color: #555;
+  text-transform: uppercase;              /* 영어를 대문자로 */
+  border-bottom: 2px solid transparent;
+}
+#tabs button.on { color: #000; border-bottom-color: #000; }
+#find {
+  width: 160px; margin: 20px 0 0 auto; padding: 4px 0;
+  border: 0; border-bottom: 1px solid #eee; border-radius: 0;
+  background: none; text-align: right; font-size: 12px;
+}

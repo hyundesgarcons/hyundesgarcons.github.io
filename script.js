@@ -65,18 +65,25 @@ async function loadPosts() {
   render();
 }
 
-// 메뉴의 카테고리 버튼은 <option>을 보고 자동으로 만듦
-function addCategory(name, value) {
+// <option>을 보고 카테고리 탭 만들기
+document.querySelectorAll('#category option').forEach(o => {
   const button = document.createElement('button');
-  button.textContent = name;
-  button.onclick = () => { category = value; page = 1; $('#menu').hidden = true; render(); };
-  $('#categories').append(button);
-}
-addCategory('전체', '');
-document.querySelectorAll('#category option')
-  .forEach(o => addCategory(o.textContent, o.value));
+  button.textContent = o.textContent;
+  button.dataset.value = o.value;
+  $('#tabs').append(button);
+});
 
-$('#menu-button').onclick = () => { $('#menu').hidden = !$('#menu').hidden; };
+$('#tabs').onclick = (event) => {
+  const tab = event.target.closest('button');
+  if (!tab) return;
+  category = tab.dataset.value;
+  page = 1;
+  $('#find').value = '';
+  document.querySelectorAll('#tabs button')
+    .forEach(b => b.classList.toggle('on', b === tab));
+  render();
+};
+
 $('#find').oninput = () => { page = 1; render(); };
 $('#show-login').onclick = () => { $('#login').hidden = !$('#login').hidden; };
 $('#logout').onclick = () => db.auth.signOut();
