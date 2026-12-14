@@ -25,7 +25,7 @@ found.slice((page - 1) * PER_PAGE, page * PER_PAGE)
     const displayNumber = found.length - ((page - 1) * PER_PAGE + index);
     showPost(post, displayNumber);
   }); 
-  
+
   $('#pages').replaceChildren();
   for (let i = 1; i <= total; i++) {
     const button = document.createElement('button');
@@ -38,7 +38,7 @@ found.slice((page - 1) * PER_PAGE, page * PER_PAGE)
 
 
 
-function showPost(post) {
+function showPost(post, displayNumber) {
   const item = document.createElement('div');
   item.className = 'post-row';
 
@@ -100,7 +100,7 @@ tags.className = 'post-tags';
   $('#list').append(item);
 }
 
-function showPost(post, displayNumber) {
+function showDetail(post) {
   $('#list').hidden = true;
   $('#pages').hidden = true;
   $('#detail').hidden = false;
