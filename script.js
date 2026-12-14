@@ -28,7 +28,8 @@ function render() {
 }
 
 
-function showPost(post, index) {
+
+function showPost(post) {
   const item = document.createElement('div');
   item.className = 'post-row';
 
@@ -36,9 +37,10 @@ function showPost(post, index) {
   number.className = 'post-number';
   number.textContent = post.id;
 
-  const title = document.createElement('span');
+  const title = document.createElement('button');
   title.className = 'post-title';
   title.textContent = post.title;
+  title.onclick = () => showDetail(post);
 
   const tags = document.createElement('span');
   tags.className = 'post-tags';
@@ -58,8 +60,36 @@ function showPost(post, index) {
   views.textContent = post.views || 0;
 
   item.append(number, title, tags, date, views);
+
+  if (isAdmin) {
+    const del = document.createElement('button');
+    del.textContent = 'delete';
+    del.onclick = async () => {
+      if (!confirm('이 글을 삭제할까요?')) return;
+      const { error } = await db.from('posts').delete().eq('id', post.id);
+      if (error) return alert(error.message);
+      loadPosts();
+    };
+    item.append(del);
+  }
+
   $('#list').append(item);
 }
+
+function showDetail(post) {
+  $('#list').hidden = true;
+  $('#pages').hidden = true;
+  $('#detail').hidden = false;
+
+  $('#detail-category').textContent = post.category;
+  $('#detail-title').textContent = post.title;
+  $('#detail-date').textContent =
+    new Date(post.created_at).toLocaleDateString('ko-KR');
+  $('#detail-tags').textContent =
+    (post.tags || []).map(tag => '#' + tag).join(' ');
+  $('#detail-content').textContent = post.content;
+}
+
 
 
 async function loadPosts() {
@@ -119,4 +149,9 @@ $('#post-form').onsubmit = async (event) => {
   if (error) return alert('게시 실패: ' + error.message);
   event.target.reset();
   loadPosts();
+};
+$('#back-list').onclick = () => {
+  $('#detail').hidden = true;
+  $('#list').hidden = false;
+  $('#pages').hidden = false;
 };
