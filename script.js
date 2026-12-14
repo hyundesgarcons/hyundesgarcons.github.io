@@ -2,71 +2,108 @@ const SUPABASE_URL = 'https://qyxyylyqupgtgdbkyweg.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_NiUKYzy86OyAe4h4NEAg9g_jJYdRUba';
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let isAdmin = false;
+const $ = (selector) => document.querySelector(selector);
+const PER_PAGE = 5;
+let isAdmin = false, posts = [], category = '', page = 1;
 
-// 글 하나 보여주기
+function render() {
+  const word = $('#find').value.toLowerCase();
+  const found = posts.filter(p =>
+    (!category || p.category === category) &&
+    (p.title + p.content).toLowerCase().includes(word));
+  const total = Math.max(1, Math.ceil(found.length / PER_PAGE));
+  page = Math.min(page, total);
+
+  $('#list').replaceChildren();
+  found.slice((page - 1) * PER_PAGE, page * PER_PAGE).forEach(showPost);
+
+  $('#pages').replaceChildren();
+  for (let i = 1; i <= total; i++) {
+    const button = document.createElement('button');
+    button.textContent = i;
+    if (i === page) button.className = 'on';
+    button.onclick = () => { page = i; render(); };
+    $('#pages').append(button);
+  }
+}
+
+// 제목을 누르면 본문이 펼쳐짐
 function showPost(post) {
-  const article = document.createElement('article');
-  article.className = 'post';
-  const title = document.createElement('h3');
+  const item = document.createElement('details');
+  const summary = document.createElement('summary');
+  const title = document.createElement('span');
+  const date = document.createElement('small');
   const content = document.createElement('p');
+  const d = new Date(post.created_at);
+
   title.textContent = post.title;
+  date.textContent = [d.getFullYear(), d.getMonth() + 1, d.getDate()]
+    .map(n => String(n).padStart(2, '0')).join('.');
   content.textContent = post.content;
-  content.style.whiteSpace = 'pre-wrap';
-  article.append(title, content);
+  summary.append(title, date);
+  item.append(summary, content);
 
   if (isAdmin) {
     const button = document.createElement('button');
-    button.textContent = '삭제';
-    button.addEventListener('click', async function () {
+    button.textContent = 'delete';
+    button.onclick = async () => {
       if (!confirm('이 글을 삭제할까요?')) return;
       const { error } = await db.from('posts').delete().eq('id', post.id);
       if (error) return alert(error.message);
       loadPosts();
-    });
-    article.append(button);
+    };
+    item.append(button);
   }
-  document.querySelector('#' + post.category).append(article);
+  $('#list').append(item);
 }
 
-// 저장된 글 불러오기
 async function loadPosts() {
-  const { data, error } = await db.from('posts').select('*').order('created_at', { ascending: false });
+  const { data, error } = await db.from('posts').select('*')
+    .order('created_at', { ascending: false });
   if (error) return alert(error.message);
-  document.querySelectorAll('.post').forEach(function (el) { el.remove(); });
-  data.forEach(showPost);
+  posts = data;
+  render();
 }
 
-// 로그인 상태에 따라 화면 바꾸기
-db.auth.onAuthStateChange(function (event, session) {
+// 메뉴의 카테고리 버튼은 <option>을 보고 자동으로 만듦
+function addCategory(name, value) {
+  const button = document.createElement('button');
+  button.textContent = name;
+  button.onclick = () => { category = value; page = 1; $('#menu').hidden = true; render(); };
+  $('#categories').append(button);
+}
+addCategory('전체', '');
+document.querySelectorAll('#category option')
+  .forEach(o => addCategory(o.textContent, o.value));
+
+$('#menu-button').onclick = () => { $('#menu').hidden = !$('#menu').hidden; };
+$('#find').oninput = () => { page = 1; render(); };
+$('#show-login').onclick = () => { $('#login').hidden = !$('#login').hidden; };
+$('#logout').onclick = () => db.auth.signOut();
+
+db.auth.onAuthStateChange((event, session) => {
   isAdmin = !!session;
-  document.querySelector('#write').hidden = !isAdmin;
-  document.querySelector('#login').hidden = isAdmin;
+  $('#write').hidden = !isAdmin;
+  $('#login').hidden = true;
+  $('#show-login').hidden = isAdmin;
   setTimeout(loadPosts, 0);
 });
 
-document.querySelector('#login-form').addEventListener('submit', async function (event) {
+$('#login-form').onsubmit = async (event) => {
   event.preventDefault();
   const { error } = await db.auth.signInWithPassword({
-    email: document.querySelector('#email').value,
-    password: document.querySelector('#password').value
-  });
+    email: $('#email').value, password: $('#password').value });
   if (error) return alert('로그인 실패: ' + error.message);
   event.target.reset();
-});
+};
 
-document.querySelector('#logout').addEventListener('click', function () {
-  db.auth.signOut();
-});
-
-document.querySelector('#post-form').addEventListener('submit', async function (event) {
+$('#post-form').onsubmit = async (event) => {
   event.preventDefault();
   const { error } = await db.from('posts').insert({
-    category: document.querySelector('#category').value,
-    title: document.querySelector('#title').value,
-    content: document.querySelector('#content').value
-  });
+    category: $('#category').value,
+    title: $('#title').value,
+    content: $('#content').value });
   if (error) return alert('게시 실패: ' + error.message);
   event.target.reset();
   loadPosts();
-});
+};

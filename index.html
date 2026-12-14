@@ -7,18 +7,29 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>hyundesgarcons</h1>
-    <nav>
-      <a href="#text">text</a>
-      <a href="#edit">edit</a>
-      <a href="#etc">etc</a>
-    </nav>
-  </header>
+  <div class="card">
+    <header>
+      <h1><a href="./">hyundesgarcons</a></h1>
+      <button id="menu-button" aria-label="메뉴">•••</button>
+    </header>
 
-  <main>
+    <nav id="menu" hidden>
+      <input id="find" type="search" placeholder="Find">
+      <div id="categories"></div>
+      <button id="show-login">관리자</button>
+    </nav>
+
+    <img class="profile" src="hd profile.jpg" alt="대표 사진">
+
+    <section id="login" hidden>
+      <form id="login-form">
+        <input id="email" type="email" placeholder="email" required>
+        <input id="password" type="password" placeholder="password" required>
+        <button type="submit">login</button>
+      </form>
+    </section>
+
     <section id="write" hidden>
-      <h2>post</h2>
       <form id="post-form">
         <select id="category">
           <option value="text">text</option>
@@ -26,29 +37,17 @@
           <option value="etc">etc</option>
         </select>
         <input id="title" placeholder="title" required>
-        <textarea id="content" rows="6" placeholder="content" required></textarea>
+        <textarea id="content" rows="8" placeholder="content" required></textarea>
         <button type="submit">submit</button>
       </form>
-      <button id="logout">logout</button>
+      <button id="logout">log out</button>
     </section>
 
-    <section id="text"><h2>text</h2></section>
-    <section id="edit"><h2>edit</h2></section>
-    <section id="etc"><h2>etc</h2></section>
+    <main id="list"></main>
+    <div id="pages"></div>
+  </div>
 
-    <section id="login">
-      <h2>login</h2>
-      <form id="login-form">
-        <input id="email" type="email" placeholder="email" required>
-        <input id="password" type="password" placeholder="password" required>
-        <button type="submit">login</button>
-      </form>
-    </section>
-  </main>
-
-  <footer>
-    <p>©hyundesgarcons</p>
-  </footer>
+  <footer>ⓒhyundesgarcons</footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="script.js"></script>
