@@ -50,10 +50,14 @@
   type="text"
   placeholder="tags (쉼표로 구분: fashion, archive, daily)"
 >
-    <textarea id="content" rows="8"
-      placeholder="content" required></textarea>
+<textarea id="content" rows="8"
+  placeholder="content" required></textarea>
 
-    <button type="submit">submit</button>
+<div class="write-actions">
+  <span id="draft-status">자동 임시저장 대기 중</span>
+  <button type="button" id="save-draft">SAVE</button>
+  <button type="submit">SUBMIT</button>
+</div>
   </form>
 </section>
 

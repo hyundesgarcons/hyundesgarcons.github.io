@@ -183,9 +183,19 @@ $('#post-form').onsubmit = async (event) => {
   }
 
   alert('게시글이 등록됐어!');
-  event.target.reset();
-  loadPosts();
+localStorage.removeItem(DRAFT_KEY);
+event.target.reset();
+$('#draft-status').textContent = '자동 임시저장 대기 중';
+
+$('#write').hidden = true;
+$('#list').hidden = false;
+$('#pages').hidden = false;
+$('#find').hidden = false;
+$('#tabs').hidden = false;
+
+loadPosts();
 };
+
 $('#back-list').onclick = () => {
   $('#detail').hidden = true;
   $('#list').hidden = false;
@@ -201,6 +211,7 @@ $('#open-write').onclick = () => {
   $('#find').hidden = true;
   $('#tabs').hidden = true;
   $('#write').hidden = false;
+  loadDraft();
 };
 
 $('#back-write').onclick = () => {
@@ -210,3 +221,51 @@ $('#back-write').onclick = () => {
   $('#find').hidden = false;
   $('#tabs').hidden = false;
 };
+
+// 임시저장 키
+const DRAFT_KEY = 'hyundesgarcons_draft';
+
+// 임시저장 실행
+function saveDraft() {
+  const draft = {
+    category: $('#category').value,
+    title: $('#title').value,
+    tags: $('#tags').value,
+    content: $('#content').value
+  };
+
+  localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+
+  $('#draft-status').textContent = '임시저장 완료';
+}
+
+// 임시저장 불러오기
+function loadDraft() {
+  const saved = localStorage.getItem(DRAFT_KEY);
+
+  if (!saved) return;
+
+  try {
+    const draft = JSON.parse(saved);
+
+    $('#category').value = draft.category || 'text';
+    $('#title').value = draft.title || '';
+    $('#tags').value = draft.tags || '';
+    $('#content').value = draft.content || '';
+
+    $('#draft-status').textContent = '임시저장 내용을 불러왔어';
+  } catch (error) {
+    console.error('임시저장 불러오기 실패:', error);
+  }
+}
+
+// 입력할 때마다 자동 임시저장
+['category', 'title', 'tags', 'content'].forEach(id => {
+  const field = $('#' + id);
+
+  field.addEventListener('input', saveDraft);
+  field.addEventListener('change', saveDraft);
+});
+
+// SAVE 버튼
+$('#save-draft').onclick = saveDraft;
