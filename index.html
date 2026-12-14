@@ -10,12 +10,15 @@
   <div class="card">
     <header>
   <h1><a href="./">hyundesgarcons</a></h1>
-  <div class="top-nav">
-    <button id="show-login">LOGIN</button>
-    <nav id="tabs">
-     <button class="on" data-value="">hd2</button>
-    </nav>
-  </div>
+<div class="top-nav">
+  <button id="show-login">LOGIN</button>
+  <button id="open-write" hidden>WRITE</button>
+  <button id="logout" hidden>LOG OUT</button>
+  <nav id="tabs">
+    <button class="on" data-value="">hd2</button>
+  </nav>
+</div>
+
 </header>
 <input id="find" type="search" placeholder="Search">
 
@@ -29,25 +32,24 @@
       </form>
     </section>
 
-    <section id="write" hidden>
-      <form id="post-form">
-        <select id="category">
-          <option value="text">text</option>
-          <option value="edit">edit</option>
-          <option value="etc">etc</option>
-        </select>
-        <input id="title" placeholder="title" required>
-        <textarea id="content" rows="8" placeholder="content" required></textarea>
-        <button type="submit">submit</button>
-      </form>
-      <button id="logout">log out</button>
-    </section>
+   <section id="write" hidden>
+  <form id="post-form">
+    <select id="category">
+      ...
+    </select>
+
+    <input id="title" placeholder="title" required>
+    <textarea id="content" rows="8" placeholder="content" required></textarea>
+    <button type="submit">submit</button>
+  </form>
+  <button id="logout">log out</button>
+</section>
 
   
 <main id="list"></main>
 
 <section id="detail" hidden>
-  <button id="back-list">← Previous page</button>
+ <button id="back-write">← Previous page</button>
 
   <article>
     <p id="detail-category"></p>
