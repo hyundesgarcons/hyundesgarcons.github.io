@@ -32,24 +32,33 @@
       </form>
     </section>
 
-   <section id="write" hidden>
+   
+<section id="write" hidden>
+  <button id="back-write">← Previous page</button>
+  <h2>New Post</h2>
+
   <form id="post-form">
     <select id="category">
-      ...
+      <option value="text">text</option>
+      <option value="edit">edit</option>
+      <option value="etc">etc</option>
     </select>
 
     <input id="title" placeholder="title" required>
-    <textarea id="content" rows="8" placeholder="content" required></textarea>
+
+    <textarea id="content" rows="8"
+      placeholder="content" required></textarea>
+
     <button type="submit">submit</button>
   </form>
-  <button id="logout">log out</button>
 </section>
+
 
   
 <main id="list"></main>
 
 <section id="detail" hidden>
- <button id="back-write">← Previous page</button>
+  <button id="back-list">← Previous page</button>
 
   <article>
     <p id="detail-category"></p>
