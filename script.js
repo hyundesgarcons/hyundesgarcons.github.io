@@ -5,12 +5,15 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = (s) => document.querySelector(s);
 const PER_PAGE = 10;
 let isAdmin = false, posts = [], category = '', page = 1;
+let selectedTag = '';
 
 function render() {
   const word = $('#find').value.toLowerCase();
-  const found = posts.filter(p =>
-    (!category || p.category === category) &&
-    (p.title + p.content).toLowerCase().includes(word));
+const found = posts.filter(p =>
+  (!category || p.category === category) &&
+  (!selectedTag || (p.tags || []).includes(selectedTag)) &&
+  (p.title + p.content).toLowerCase().includes(word)
+);
   const total = Math.max(1, Math.ceil(found.length / PER_PAGE));
   page = Math.min(page, total);
 
@@ -42,9 +45,24 @@ function showPost(post) {
   title.textContent = post.title;
   title.onclick = () => showDetail(post);
 
-  const tags = document.createElement('span');
-  tags.className = 'post-tags';
-  tags.textContent = (post.tags || []).map(tag => '#' + tag).join(' ');
+
+const tags = document.createElement('span');
+tags.className = 'post-tags';
+
+(post.tags || []).forEach(tag => {
+  const tagButton = document.createElement('button');
+  tagButton.type = 'button';
+  tagButton.className = 'tag-button';
+  tagButton.textContent = '#' + tag;
+
+  tagButton.onclick = () => {
+    selectedTag = selectedTag === tag ? '' : tag;
+    page = 1;
+    render();
+  };
+
+  tags.append(tagButton);
+});
 
   const date = document.createElement('span');
   date.className = 'post-date';
@@ -112,6 +130,7 @@ $('#tabs').onclick = (event) => {
   const tab = event.target.closest('button');
   if (!tab) return;
   category = tab.dataset.value;
+  selectedTag = '';
   page = 1;
   $('#find').value = '';
   document.querySelectorAll('#tabs button')

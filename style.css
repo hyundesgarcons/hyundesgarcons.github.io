@@ -182,3 +182,22 @@ footer { text-align: right; padding: 20px; color: #777; font-size: 12px; }
 #back-write:hover {
   color: #000;
 }
+
+/* 클릭 가능한 태그 */
+.post-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.tag-button {
+  padding: 3px 0;
+  color: #888;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.tag-button:hover {
+  color: #000;
+  text-decoration: underline;
+}
