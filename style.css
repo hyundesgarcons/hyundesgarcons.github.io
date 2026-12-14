@@ -37,3 +37,54 @@ footer { text-align: right; padding: 20px; color: #777; font-size: 12px; }
 @media (max-width: 640px) {
   .card { margin: 12px; padding: 28px 24px; }
 }
+
+/* 게시글 목록 */
+#list {
+  margin-top: 20px;
+}
+
+.post-row {
+  display: grid;
+  grid-template-columns: 45px minmax(0, 1fr) 110px 90px 55px;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 0;
+  border-bottom: 1px solid #eee;
+  font-size: 13px;
+}
+
+.post-number,
+.post-date,
+.post-views {
+  color: #888;
+  font-size: 12px;
+}
+
+.post-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.post-tags {
+  overflow: hidden;
+  color: #888;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .post-row {
+    grid-template-columns: 30px minmax(0, 1fr) 65px;
+    gap: 8px;
+  }
+
+  .post-tags {
+    display: none;
+  }
+
+  .post-date {
+    font-size: 10px;
+  }
+}

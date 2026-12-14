@@ -3,7 +3,7 @@ const SUPABASE_KEY = 'sb_publishable_NiUKYzy86OyAe4h4NEAg9g_jJYdRUba';
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = (s) => document.querySelector(s);
-const PER_PAGE = 5;
+const PER_PAGE = 10;
 let isAdmin = false, posts = [], category = '', page = 1;
 
 function render() {
@@ -15,8 +15,8 @@ function render() {
   page = Math.min(page, total);
 
   $('#list').replaceChildren();
-  found.slice((page - 1) * PER_PAGE, page * PER_PAGE).forEach(showPost);
-
+  found.slice((page - 1) * PER_PAGE, page * PER_PAGE)
+  .forEach(showPost);
   $('#pages').replaceChildren();
   for (let i = 1; i <= total; i++) {
     const button = document.createElement('button');
@@ -27,34 +27,40 @@ function render() {
   }
 }
 
-function showPost(post) {
-  const item = document.createElement('details');
-  const summary = document.createElement('summary');
+
+function showPost(post, index) {
+  const item = document.createElement('div');
+  item.className = 'post-row';
+
+  const number = document.createElement('span');
+  number.className = 'post-number';
+  number.textContent = post.id;
+
   const title = document.createElement('span');
-  const date = document.createElement('small');
-  const content = document.createElement('p');
-  const d = new Date(post.created_at);
-
+  title.className = 'post-title';
   title.textContent = post.title;
-  date.textContent = [d.getFullYear(), d.getMonth() + 1, d.getDate()]
-    .map(n => String(n).padStart(2, '0')).join('.');
-  content.textContent = post.content;
-  summary.append(title, date);
-  item.append(summary, content);
 
-  if (isAdmin) {
-    const button = document.createElement('button');
-    button.textContent = 'delete';
-    button.onclick = async () => {
-      if (!confirm('이 글을 삭제할까요?')) return;
-      const { error } = await db.from('posts').delete().eq('id', post.id);
-      if (error) return alert(error.message);
-      loadPosts();
-    };
-    item.append(button);
-  }
+  const tags = document.createElement('span');
+  tags.className = 'post-tags';
+  tags.textContent = (post.tags || []).map(tag => '#' + tag).join(' ');
+
+  const date = document.createElement('span');
+  date.className = 'post-date';
+  const d = new Date(post.created_at);
+  date.textContent = [
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, '0'),
+    String(d.getDate()).padStart(2, '0')
+  ].join('.');
+
+  const views = document.createElement('span');
+  views.className = 'post-views';
+  views.textContent = post.views || 0;
+
+  item.append(number, title, tags, date, views);
   $('#list').append(item);
 }
+
 
 async function loadPosts() {
   const { data, error } = await db.from('posts').select('*')
@@ -88,7 +94,8 @@ $('#show-login').onclick = () => { $('#login').hidden = !$('#login').hidden; };
 $('#logout').onclick = () => db.auth.signOut();
 
 db.auth.onAuthStateChange((event, session) => {
-  isAdmin = !!session;
+  isAdmin = session?.user?.id ===
+  '209d34cb-cfe8-467b-9576-98ca98c19e88';
   $('#write').hidden = !isAdmin;
   $('#login').hidden = true;
   $('#show-login').hidden = isAdmin;
