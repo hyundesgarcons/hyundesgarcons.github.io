@@ -6,8 +6,14 @@ body {
   font-family: 'Intel One Mono', 'Covendard', sans-serif;
   font-size: 13px;
 }
-.card { box-sizing: border-box; max-width: 700px; margin: 40px auto 20px;
-  padding: 50px; background: #fff; border-radius: 32px; }
+.card {
+  box-sizing: border-box;
+  max-width: 620px;
+  margin: 40px auto 20px;
+  padding: 45px;
+  background: #fff;
+  border-radius: 32px;
+}
 
 header { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px; }
 h1 { margin: 0; font-size: 24px; letter-spacing: -1px; }
@@ -55,14 +61,14 @@ footer { text-align: right; padding: 20px; color: #777; font-size: 12px; }
   gap: 12px;
   padding: 20px 0;
   border-bottom: 1px solid #eee;
-  font-size: 13px;
+  font-size: 10px;
 }
 
 .post-number,
 .post-date,
 .post-views {
   color: #888;
-  font-size: 12px;
+  font-size: 9px;
 }
 
 .post-title {
@@ -74,7 +80,7 @@ footer { text-align: right; padding: 20px; color: #777; font-size: 12px; }
 .post-tags {
   overflow: hidden;
   color: #888;
-  font-size: 11px;
+  font-size: 9px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -90,7 +96,7 @@ footer { text-align: right; padding: 20px; color: #777; font-size: 12px; }
   }
 
   .post-date {
-    font-size: 10px;
+    font-size: 9px;
   }
 }
 
