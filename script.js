@@ -145,10 +145,17 @@ $('#login-form').onsubmit = async (event) => {
 
 $('#post-form').onsubmit = async (event) => {
   event.preventDefault();
-  const { error } = await db.from('posts').insert({
-    category: $('#category').value,
-    title: $('#title').value,
-    content: $('#content').value });
+const tags = $('#tags').value
+  .split(',')
+  .map(tag => tag.trim())
+  .filter(tag => tag.length > 0);
+const { error } = await db.from('posts').insert({
+  category: $('#category').value,
+  title: $('#title').value,
+  content: $('#content').value,
+  tags: tags
+});
+
   if (error) return alert('게시 실패: ' + error.message);
   event.target.reset();
   loadPosts();
