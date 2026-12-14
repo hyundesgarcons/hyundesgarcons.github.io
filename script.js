@@ -2,7 +2,7 @@ const SUPABASE_URL = 'https://qyxyylyqupgtgdbkyweg.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_NiUKYzy86OyAe4h4NEAg9g_jJYdRUba';
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const $ = (selector) => document.querySelector(selector);
+const $ = (s) => document.querySelector(s);
 const PER_PAGE = 5;
 let isAdmin = false, posts = [], category = '', page = 1;
 
@@ -27,7 +27,6 @@ function render() {
   }
 }
 
-// 제목을 누르면 본문이 펼쳐짐
 function showPost(post) {
   const item = document.createElement('details');
   const summary = document.createElement('summary');
@@ -65,7 +64,7 @@ async function loadPosts() {
   render();
 }
 
-// <option>을 보고 카테고리 탭 만들기
+// 카테고리 탭 만들기
 document.querySelectorAll('#category option').forEach(o => {
   const button = document.createElement('button');
   button.textContent = o.textContent;
