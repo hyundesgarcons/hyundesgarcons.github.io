@@ -23,7 +23,7 @@ button { border: 0; background: none; cursor: pointer; font: inherit; color: #55
 .top-nav { margin-left: auto; text-align: right; }
 #show-login { padding: 0; margin-bottom: 16px; font-size: 13px; color: #777; }
 #tabs { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 24px; }
-#tabs button { padding: 0 0 2px; font-size: 15px; text-transform: uppercase;
+#tabs button { padding: 0 0 2px; font-size: 11px; text-transform: uppercase;
   border-bottom: 2px solid transparent; }
 #tabs button.on { color: #000; border-bottom-color: #000; }
 
