@@ -5,6 +5,7 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = (s) => document.querySelector(s);
 const PER_PAGE = 10;
 let isAdmin = false, posts = [], category = '', page = 1;
+let editingPostId = null;
 let selectedTag = '';
 
 function render() {
@@ -106,8 +107,28 @@ function showDetail(post) {
   $('#detail-tags').textContent =
     (post.tags || []).map(tag => '#' + tag).join(' ');
   $('#detail-content').textContent = post.content;
-}
 
+  // 관리자에게만 EDIT 버튼 표시
+  $('#edit-post').hidden = !isAdmin;
+
+  // EDIT 버튼 클릭
+  $('#edit-post').onclick = () => {
+    if (!isAdmin) return;
+
+    editingPostId = post.id;
+
+    $('#category').value = post.category;
+    $('#title').value = post.title;
+    $('#tags').value = (post.tags || []).join(', ');
+    $('#content').value = post.content;
+
+    $('#detail').hidden = true;
+    $('#write').hidden = false;
+
+    $('#write h2').textContent = 'Edit Post';
+    $('#draft-status').textContent = '게시글 수정 중';
+  };
+}
 
 
 async function loadPosts() {
@@ -163,6 +184,7 @@ $('#login-form').onsubmit = async (event) => {
 };
 
 
+
 $('#post-form').onsubmit = async (event) => {
   event.preventDefault();
 
@@ -171,29 +193,55 @@ $('#post-form').onsubmit = async (event) => {
     .map(tag => tag.trim())
     .filter(tag => tag.length > 0);
 
-  const { error } = await db.from('posts').insert({
+  const postData = {
     category: $('#category').value,
     title: $('#title').value,
     content: $('#content').value,
     tags: tags
-  });
+  };
 
-  if (error) {
-    return alert('게시 실패: ' + error.message);
+  let error;
+
+  if (editingPostId !== null) {
+    // 기존 게시글 수정
+    ({ error } = await db
+      .from('posts')
+      .update(postData)
+      .eq('id', editingPostId));
+  } else {
+    // 새 게시글 작성
+    ({ error } = await db
+      .from('posts')
+      .insert(postData));
   }
 
-  alert('게시글이 등록됐어!');
-localStorage.removeItem(DRAFT_KEY);
-event.target.reset();
-$('#draft-status').textContent = '자동 임시저장 대기 중';
+  if (error) {
+    return alert('저장 실패: ' + error.message);
+  }
 
-$('#write').hidden = true;
-$('#list').hidden = false;
-$('#pages').hidden = false;
-$('#find').hidden = false;
-$('#tabs').hidden = false;
+  const wasEditing = editingPostId !== null;
 
-loadPosts();
+  alert(wasEditing ? '게시글이 수정됐어!' : '게시글이 등록됐어!');
+
+  // 새 글 작성일 때만 새 글 임시저장 삭제
+  if (!wasEditing) {
+    localStorage.removeItem(DRAFT_KEY);
+  }
+
+  editingPostId = null;
+  event.target.reset();
+
+  $('#write h2').textContent = 'New Post';
+  $('#draft-status').textContent = '자동 임시저장 대기 중';
+
+  $('#write').hidden = true;
+  $('#detail').hidden = true;
+  $('#list').hidden = false;
+  $('#pages').hidden = false;
+  $('#find').hidden = false;
+  $('#tabs').hidden = false;
+
+  loadPosts();
 };
 
 $('#back-list').onclick = () => {
