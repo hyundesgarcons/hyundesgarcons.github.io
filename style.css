@@ -346,3 +346,35 @@ footer { text-align: right; padding: 20px; color: #777; font-size: 12px; }
   flex-direction: column;
   gap: 8px;
 }
+.reply-form input,
+.reply-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.reply-form textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.reply-form input:focus,
+.reply-form textarea:focus {
+  border-color: #888;
+}
+
+.reply-form button {
+  align-self: flex-start;
+  padding: 6px 12px;
+  border: 1px solid #ccc;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
