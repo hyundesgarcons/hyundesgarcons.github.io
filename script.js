@@ -168,6 +168,18 @@ async function loadComments(postId) {
       return;
     }
 
+    // 전체 비밀 댓글의 표시용 정보 가져오기
+    const { data: secretPlaceholders, error: placeholderError } =
+      await db.rpc('get_secret_comment_placeholders', {
+        p_post_id: postId
+      });
+
+    if (placeholderError) {
+      console.error('비밀 댓글 목록 실패:', placeholderError.message);
+      return;
+    }
+
+    // 내가 작성한 비밀 댓글 가져오기
     const key = `hyundesgarcons_secret_comments_${postId}`;
     const savedTokens = JSON.parse(localStorage.getItem(key) || '[]');
 
@@ -195,8 +207,28 @@ async function loadComments(postId) {
       );
     }
 
-    data = [...publicComments, ...mySecretComments]
-      .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    // 내가 볼 수 없는 비밀 댓글은 내용만 숨겨서 표시
+    const mySecretIds = new Set(
+      mySecretComments.map(comment => String(comment.id))
+    );
+
+    const hiddenSecretComments = secretPlaceholders
+      .filter(comment => !mySecretIds.has(String(comment.id)))
+      .map(comment => ({
+        ...comment,
+        nickname: '',
+        content: '비밀댓글 입니다.',
+        is_secret: true,
+        is_placeholder: true
+      }));
+
+    data = [
+      ...publicComments,
+      ...mySecretComments,
+      ...hiddenSecretComments
+    ].sort(
+      (a, b) => new Date(a.created_at) - new Date(b.created_at)
+    );
   }
 
   const list = $('#comment-list');
