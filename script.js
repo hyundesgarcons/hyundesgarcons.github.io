@@ -249,9 +249,11 @@ async function loadComments(postId) {
     const nickname = document.createElement('span');
     nickname.className = 'comment-nickname';
 
-    nickname.textContent = comment.is_secret
-      ? `🔒 ${comment.nickname} (비밀 댓글)`
-      : comment.nickname;
+    nickname.textContent = comment.is_placeholder
+  ? '🔒 비밀 댓글'
+  : comment.is_secret
+    ? `🔒 ${comment.nickname} (비밀 댓글)`
+    : comment.nickname;
 
     const date = document.createElement('span');
     date.className = 'comment-date';
@@ -266,7 +268,7 @@ async function loadComments(postId) {
     item.append(header, content);
 
     // 원본 비밀 댓글에만 답글 버튼 표시
-    if (comment.is_secret && !isReply) {
+  if (comment.is_secret && !isReply && !comment.is_placeholder) {
       const replyButton = document.createElement('button');
       replyButton.type = 'button';
       replyButton.className = 'comment-reply-button';
