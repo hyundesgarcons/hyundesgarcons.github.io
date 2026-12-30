@@ -328,10 +328,35 @@ async function loadComments(postId) {
       return alert('답글 등록 실패: ' + result.error.message);
     }
 
-    alert('답글을 등록했어!');
+       alert('답글을 등록했어!');
     await loadComments(postId);
   };
 };
+
+      item.append(replyButton);
+    }
+
+    return item;
+  }
+
+  // 원본 댓글과 답글을 구분해서 출력
+  const rootComments = data.filter(
+    comment => !comment.parent_comment_id
+  );
+
+  rootComments.forEach(comment => {
+    list.append(renderComment(comment));
+
+    const replies = data.filter(
+      reply =>
+        Number(reply.parent_comment_id) === Number(comment.id)
+    );
+
+    replies.forEach(reply => {
+      list.append(renderComment(reply, true));
+    });
+  });
+}
 
 
 async function loadPosts() {
