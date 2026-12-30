@@ -142,10 +142,9 @@ async function loadComments(postId) {
   let data = [];
 
   if (isAdmin) {
-    // 관리자는 공개 댓글과 비밀 댓글 모두 조회
     const { data: allComments, error } = await db
       .from('comments')
-      .select('id, nickname, content, created_at, is_secret')
+      .select('id, nickname, content, created_at, is_secret, parent_comment_id')
       .eq('post_id', postId)
       .order('created_at', { ascending: true });
 
@@ -157,10 +156,9 @@ async function loadComments(postId) {
     data = allComments;
 
   } else {
-    // 일반 방문자는 공개 댓글만 조회
     const { data: publicComments, error } = await db
       .from('comments')
-      .select('id, nickname, content, created_at')
+      .select('id, nickname, content, created_at, is_secret, parent_comment_id')
       .eq('post_id', postId)
       .eq('is_secret', false)
       .order('created_at', { ascending: true });
@@ -170,7 +168,6 @@ async function loadComments(postId) {
       return;
     }
 
-    // 같은 브라우저에 저장된 내 비밀 댓글 토큰 불러오기
     const key = `hyundesgarcons_secret_comments_${postId}`;
     const savedTokens = JSON.parse(localStorage.getItem(key) || '[]');
 
@@ -178,7 +175,7 @@ async function loadComments(postId) {
 
     for (const saved of savedTokens) {
       const { data: secretData, error: secretError } = await db.rpc(
-        'get_my_secret_comments',
+        'get_secret_comment_thread',
         {
           p_post_id: postId,
           p_token: saved.token
@@ -198,20 +195,21 @@ async function loadComments(postId) {
       );
     }
 
-    // 공개 댓글과 내 비밀 댓글 합치기
     data = [...publicComments, ...mySecretComments]
       .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
   }
 
-  // 댓글 화면 출력
   const list = $('#comment-list');
   list.replaceChildren();
 
   $('#comment-count').textContent = `COMMENT (${data.length})`;
 
-  data.forEach(comment => {
+  // 댓글 출력 함수
+  function renderComment(comment, isReply = false) {
     const item = document.createElement('div');
-    item.className = 'comment-item';
+    item.className = isReply
+      ? 'comment-item comment-reply'
+      : 'comment-item';
 
     const header = document.createElement('div');
     header.className = 'comment-header';
@@ -234,92 +232,87 @@ async function loadComments(postId) {
 
     header.append(nickname, date);
     item.append(header, content);
-    list.append(item);
-  });
-}
 
-function createSecretToken() {
-  const bytes = new Uint8Array(32);
-  crypto.getRandomValues(bytes);
+    // 원본 비밀 댓글에만 답글 버튼 표시
+    if (comment.is_secret && !isReply) {
+      const replyButton = document.createElement('button');
+      replyButton.type = 'button';
+      replyButton.className = 'comment-reply-button';
+      replyButton.textContent = '답글 달기';
 
-  return Array.from(bytes, byte =>
-    byte.toString(16).padStart(2, '0')
-  ).join('');
-}
-function saveSecretCommentToken(postId, commentId, token) {
-  const key = `hyundesgarcons_secret_comments_${postId}`;
+      replyButton.onclick = async () => {
+        const nicknameValue = $('#comment-nickname').value.trim();
 
-  const saved = JSON.parse(localStorage.getItem(key) || '[]');
+        if (!nicknameValue) {
+          return alert('닉네임을 먼저 입력해 줘!');
+        }
 
-  saved.push({
-    id: commentId,
-    token: token
-  });
+        const replyContent = prompt('답글 내용을 입력해 줘!');
 
-  localStorage.setItem(key, JSON.stringify(saved));
-}
-$('#comment-form').onsubmit = async (event) => {
-  event.preventDefault();
+        if (!replyContent || !replyContent.trim()) return;
 
-  const nickname = $('#comment-nickname').value.trim();
-  const content = $('#comment-content').value.trim();
+        if (replyContent.trim().length > 1000) {
+          return alert('답글은 1000자까지 입력할 수 있어!');
+        }
 
-  if (!nickname || !content) {
-    return alert('닉네임과 댓글 내용을 입력해 줘!');
+        let result;
+
+        if (isAdmin) {
+          result = await db.rpc('create_admin_secret_reply', {
+            p_parent_comment_id: comment.id,
+            p_nickname: nicknameValue,
+            p_content: replyContent.trim()
+          });
+        } else {
+          const key = `hyundesgarcons_secret_comments_${postId}`;
+          const savedTokens = JSON.parse(localStorage.getItem(key) || '[]');
+
+          const saved = savedTokens.find(
+            token => Number(token.id) === Number(comment.id)
+          );
+
+          if (!saved) {
+            return alert('답글을 작성할 권한을 확인할 수 없어!');
+          }
+
+          result = await db.rpc('create_secret_reply', {
+            p_parent_comment_id: comment.id,
+            p_nickname: nicknameValue,
+            p_content: replyContent.trim(),
+            p_token: saved.token
+          });
+        }
+
+        if (result.error) {
+          return alert('답글 등록 실패: ' + result.error.message);
+        }
+
+        alert('답글을 등록했어!');
+        await loadComments(postId);
+      };
+
+      item.append(replyButton);
+    }
+
+    return item;
   }
 
-  if (content.length > 1000 || nickname.length > 30) {
-    return alert('입력 가능한 글자 수를 확인해 줘!');
-  }
+  // 원본 댓글과 답글 구분
+  const roots = data.filter(comment => !comment.parent_comment_id);
+  const replies = data.filter(comment => comment.parent_comment_id);
 
-  // 현재 열려 있는 게시글 ID 확인
-  const postId = currentPostId;
+  roots.forEach(comment => {
+    list.append(renderComment(comment));
 
-  if (!postId) {
-    return alert('게시글을 다시 열어 줘!');
-  }
-
-  const isSecret = $('#comment-secret').checked;
-
-  if (isSecret) {
-    const token = createSecretToken();
-
-    const { data, error } = await db.rpc(
-      'create_secret_comment',
-      {
-        p_post_id: postId,
-        p_nickname: nickname,
-        p_content: content,
-        p_token: token
-      }
+    const childReplies = replies.filter(
+      reply => Number(reply.parent_comment_id) === Number(comment.id)
     );
 
-    if (error) {
-      return alert('비밀 댓글 등록 실패: ' + error.message);
-    }
-
-    saveSecretCommentToken(postId, data, token);
-
-  } else {
-    const { error } = await db
-      .from('comments')
-      .insert({
-        post_id: postId,
-        nickname: nickname,
-        content: content,
-        is_secret: false
-      });
-
-    if (error) {
-      return alert('댓글 등록 실패: ' + error.message);
-    }
-  }
-  $('#comment-content').value = '';
-  $('#comment-secret').checked = false;
-
-  alert('댓글 고마워요!');
-  loadComments(postId);
-};
+    childReplies.forEach(reply => {
+      list.append(renderComment(reply, true));
+    });
+  });
+}
 
 
 async function loadPosts() {
