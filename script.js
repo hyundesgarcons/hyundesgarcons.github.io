@@ -8,6 +8,7 @@ let isAdmin = false, posts = [], category = '', page = 1;
 let editingPostId = null;
 let currentPostId = null;
 let selectedTag = '';
+let commentCounts = {};
 
 function render() {
   const word = $('#find').value.toLowerCase();
