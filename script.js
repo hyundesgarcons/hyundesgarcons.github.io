@@ -79,10 +79,10 @@ tags.className = 'post-tags';
     String(d.getDate()).padStart(2, '0')
   ].join('.');
 
-  const views = document.createElement('span');
-  views.className = 'post-views';
-  views.textContent = post.views || 0;
-
+ const views = document.createElement('span');
+views.className = 'post-views';
+views.textContent = commentCounts[post.id] || 0;
+  
   item.append(number, title, tags, date, views);
 
   if (isAdmin) {
@@ -396,8 +396,27 @@ async function loadComments(postId) {
 async function loadPosts() {
   const { data, error } = await db.from('posts').select('*')
     .order('created_at', { ascending: false });
+
   if (error) return alert(error.message);
+
   posts = data;
+
+  // 게시글별 전체 댓글 수 가져오기
+  const { data: counts, error: countError } = await db.rpc(
+    'get_post_comment_counts'
+  );
+
+  if (countError) {
+    console.error('댓글 수 불러오기 실패:', countError.message);
+    commentCounts = {};
+  } else {
+    commentCounts = {};
+
+    counts.forEach(row => {
+      commentCounts[row.post_id] = Number(row.comment_count);
+    });
+  }
+
   render();
 }
 
