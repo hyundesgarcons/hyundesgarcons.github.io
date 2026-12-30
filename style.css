@@ -413,3 +413,38 @@ footer { text-align: right; padding: 20px; color: #777; font-size: 12px; }
   font-size: 11px;
   cursor: pointer;
 }
+/* 댓글 작성 영역 */
+#comment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* 비밀 댓글과 전송 버튼 */
+#comment-form > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* 체크박스 */
+#comment-secret {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  cursor: pointer;
+}
+
+/* 하단 버튼 */
+#comment-form > button {
+  align-self: flex-end;
+  padding: 9px 16px;
+  border: 1px solid #222;
+  background: #222;
+  color: #fff;
+  font-size: 12px;
+  cursor: pointer;
+}
