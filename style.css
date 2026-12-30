@@ -460,10 +460,15 @@ footer { text-align: right; padding: 20px; color: #777; font-size: 12px; }
 }
 }
 #comment-form > label {
-  font-size: 10px;
+  font-size: 9px;
   color: #777;
 }
 
 #comment-secret {
   accent-color: #222;
+}
+
+/* SUBMIT 글자 색상 */
+#comment-form > button {
+  color: #fff;
 }
