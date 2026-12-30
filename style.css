@@ -378,3 +378,36 @@ footer { text-align: right; padding: 20px; color: #777; font-size: 12px; }
   font-size: 12px;
   cursor: pointer;
 }
+/* 답글 정보 디자인 */
+.comment-reply .comment-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.comment-reply .comment-nickname {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.comment-reply .comment-date {
+  font-size: 11px;
+  color: #999;
+}
+
+.comment-reply .comment-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* 답글 버튼 */
+.comment-reply-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #888;
+  font-size: 11px;
+  cursor: pointer;
+}
