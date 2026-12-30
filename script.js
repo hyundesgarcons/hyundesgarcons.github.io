@@ -240,79 +240,98 @@ async function loadComments(postId) {
       replyButton.className = 'comment-reply-button';
       replyButton.textContent = '답글 달기';
 
-      replyButton.onclick = async () => {
-        const nicknameValue = $('#comment-nickname').value.trim();
+    replyButton.onclick = () => {
+  const existingForm = item.querySelector('.reply-form');
 
-        if (!nicknameValue) {
-          return alert('닉네임을 먼저 입력해 줘!');
-        }
-
-        const replyContent = prompt('답글 내용을 입력해 줘!');
-
-        if (!replyContent || !replyContent.trim()) return;
-
-        if (replyContent.trim().length > 1000) {
-          return alert('답글은 1000자까지 입력할 수 있어!');
-        }
-
-        let result;
-
-        if (isAdmin) {
-          result = await db.rpc('create_admin_secret_reply', {
-            p_parent_comment_id: comment.id,
-            p_nickname: nicknameValue,
-            p_content: replyContent.trim()
-          });
-        } else {
-          const key = `hyundesgarcons_secret_comments_${postId}`;
-          const savedTokens = JSON.parse(localStorage.getItem(key) || '[]');
-
-          const saved = savedTokens.find(
-            token => Number(token.id) === Number(comment.id)
-          );
-
-          if (!saved) {
-            return alert('답글을 작성할 권한을 확인할 수 없어!');
-          }
-
-          result = await db.rpc('create_secret_reply', {
-            p_parent_comment_id: comment.id,
-            p_nickname: nicknameValue,
-            p_content: replyContent.trim(),
-            p_token: saved.token
-          });
-        }
-
-        if (result.error) {
-          return alert('답글 등록 실패: ' + result.error.message);
-        }
-
-        alert('답글을 등록했어!');
-        await loadComments(postId);
-      };
-
-      item.append(replyButton);
-    }
-
-    return item;
+  if (existingForm) {
+    existingForm.remove();
+    return;
   }
 
-  // 원본 댓글과 답글 구분
-  const roots = data.filter(comment => !comment.parent_comment_id);
-  const replies = data.filter(comment => comment.parent_comment_id);
+  const form = document.createElement('form');
+  form.className = 'reply-form';
 
-  roots.forEach(comment => {
-    list.append(renderComment(comment));
+  const nicknameInput = document.createElement('input');
+  nicknameInput.type = 'text';
+  nicknameInput.className = 'reply-nickname';
+  nicknameInput.placeholder = '닉네임';
+  nicknameInput.value = $('#comment-nickname').value.trim();
+  nicknameInput.maxLength = 30;
+  nicknameInput.required = true;
 
-    const childReplies = replies.filter(
-      reply => Number(reply.parent_comment_id) === Number(comment.id)
-    );
+  const contentInput = document.createElement('textarea');
+  contentInput.className = 'reply-content';
+  contentInput.placeholder = '답글을 입력해 줘';
+  contentInput.maxLength = 1000;
+  contentInput.required = true;
 
-    childReplies.forEach(reply => {
-      list.append(renderComment(reply, true));
-    });
-  });
-}
+  const submitButton = document.createElement('button');
+  submitButton.type = 'submit';
+  submitButton.textContent = '답글 등록';
+
+  const cancelButton = document.createElement('button');
+  cancelButton.type = 'button';
+  cancelButton.textContent = '취소';
+
+  cancelButton.onclick = () => form.remove();
+
+  form.append(
+    nicknameInput,
+    contentInput,
+    submitButton,
+    cancelButton
+  );
+
+  item.append(form);
+
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+
+    const nicknameValue = nicknameInput.value.trim();
+    const replyContent = contentInput.value.trim();
+
+    if (!nicknameValue || !replyContent) {
+      return alert('닉네임과 답글을 입력해 줘!');
+    }
+
+    let result;
+
+    if (isAdmin) {
+      result = await db.rpc('create_admin_secret_reply', {
+        p_parent_comment_id: comment.id,
+        p_nickname: nicknameValue,
+        p_content: replyContent
+      });
+    } else {
+      const key = `hyundesgarcons_secret_comments_${postId}`;
+      const savedTokens = JSON.parse(
+        localStorage.getItem(key) || '[]'
+      );
+
+      const saved = savedTokens.find(
+        token => Number(token.id) === Number(comment.id)
+      );
+
+      if (!saved) {
+        return alert('답글 작성 권한을 확인할 수 없어!');
+      }
+
+      result = await db.rpc('create_secret_reply', {
+        p_parent_comment_id: comment.id,
+        p_nickname: nicknameValue,
+        p_content: replyContent,
+        p_token: saved.token
+      });
+    }
+
+    if (result.error) {
+      return alert('답글 등록 실패: ' + result.error.message);
+    }
+
+    alert('답글을 등록했어!');
+    await loadComments(postId);
+  };
+};
 
 
 async function loadPosts() {
