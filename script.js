@@ -392,7 +392,94 @@ async function loadComments(postId) {
     });
   });
 }
+// 비밀 댓글 작성용 토큰 생성
+function createSecretToken() {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
 
+  return Array.from(bytes)
+    .map(byte => byte.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+// 비밀 댓글 토큰 저장
+function saveSecretCommentToken(postId, commentId, token) {
+  const key = `hyundesgarcons_secret_comments_${postId}`;
+
+  const saved = JSON.parse(
+    localStorage.getItem(key) || '[]'
+  );
+
+  saved.push({
+    id: commentId,
+    token: token
+  });
+
+  localStorage.setItem(key, JSON.stringify(saved));
+}
+
+// 댓글 등록
+$('#comment-form').onsubmit = async (event) => {
+  event.preventDefault();
+
+  if (!currentPostId) {
+    return alert('게시글을 먼저 선택해 줘!');
+  }
+
+  const nickname = $('#comment-nickname').value.trim();
+  const content = $('#comment-content').value.trim();
+  const isSecret = $('#comment-secret').checked;
+
+  if (!nickname || !content) {
+    return alert('닉네임과 댓글을 입력해 줘!');
+  }
+
+  let error = null;
+
+  if (isSecret) {
+    const token = createSecretToken();
+
+    const result = await db.rpc('create_secret_comment', {
+      p_post_id: currentPostId,
+      p_nickname: nickname,
+      p_content: content,
+      p_token: token
+    });
+
+    error = result.error;
+
+    if (!error) {
+      saveSecretCommentToken(
+        currentPostId,
+        result.data,
+        token
+      );
+    }
+
+  } else {
+    const result = await db
+      .from('comments')
+      .insert({
+        post_id: currentPostId,
+        nickname: nickname,
+        content: content,
+        is_secret: false
+      });
+
+    error = result.error;
+  }
+
+  if (error) {
+    console.error('댓글 등록 실패:', error.message);
+    return alert('댓글 등록 실패: ' + error.message);
+  }
+
+  alert('댓글이 등록됐어!');
+
+  event.target.reset();
+
+  await loadComments(currentPostId);
+};
 
 async function loadPosts() {
   const { data, error } = await db.from('posts').select('*')
